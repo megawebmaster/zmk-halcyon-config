@@ -24,8 +24,8 @@
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
-            require-prior-idle-ms = <100>;
-            tapping-term-ms = <280>;
+            require-prior-idle-ms = <150>;
+            tapping-term-ms = <400>;
             quick-tap-ms = <0>;
             bindings = <&kp>, <&kp>;
             // Right half (6-11, 18-23, 32-39) plus all thumb keys (40-49)
@@ -37,8 +37,8 @@
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
-            require-prior-idle-ms = <100>;
-            tapping-term-ms = <280>;
+            require-prior-idle-ms = <150>;
+            tapping-term-ms = <400>;
             quick-tap-ms = <0>;
             bindings = <&kp>, <&kp>;
             // Left half (0-5, 12-17, 24-31) plus all thumb keys (40-49)
@@ -60,7 +60,7 @@
 // |  SHFT |   Z   |   X   |   C   |   D   |  V   |     [     | DEL |   | DEL |     ]     |  K   |   H   |   ,   |   .   |   /   | SHFT |
 //                         |       |       | RALT | RAISE_LNX | ENT |   | SPC | LOWER_LNX | RALT |       |       |
             bindings = <
-&kp TAB       &kp Q      &kp W      &kp F       &kp P        &kp B                                                        &kp J    &kp L        &kp U       &kp Y      &kp SEMI   &mt RCTRL SQT
+&kp TAB       &kp Q      &kp W      &kp F       &kp P        &kp B                                                        &kp J    &kp L        &kp U       &kp Y      &kp SEMI   &kp SQT
 &kp ESC       &hml LGUI A &hml LALT R &hml LCTRL S &hml LSHIFT T &kp G                                                        &kp M    &hmr RSHIFT N &hmr RCTRL E &hmr LALT I &hmr RGUI O &kp BSPC
 &kp LSHFT     &kp Z      &kp X      &kp C       &kp D        &kp V    &kp LBKT      &kp DEL       &kp DEL   &kp RBKT      &kp K    &kp H        &kp COMMA   &kp DOT    &kp FSLH   &kp RSHFT
                                     &none       &none        &kp RALT &mo RAISE_LNX &kp RET       &kp SPACE &mo LOWER_LNX &kp RALT &none        &none
@@ -116,7 +116,7 @@
 // |  SHFT |   Z   |   X   |   C   |   D   |  V   |     [     | DEL |   | DEL |     ]     |  K   |   H   |   ,   |   .   |   /   | SHFT |
 //                         |       |       | RALT | RAISE_MOS | ENT |   | SPC | LOWER_MOS | RALT |       |       |
             bindings = <
-&kp TAB       &kp Q      &kp W      &kp F       &kp P        &kp B                                                        &kp J    &kp L        &kp U       &kp Y      &kp SEMI   &mt RCTRL SQT
+&kp TAB       &kp Q      &kp W      &kp F       &kp P        &kp B                                                        &kp J    &kp L        &kp U       &kp Y      &kp SEMI   &kp SQT
 &kp ESC       &hml LCTRL A &hml LALT R &hml LGUI S &hml LSHIFT T &kp G                                                    &kp M    &hmr RSHIFT N &hmr RGUI E &hmr LALT I &hmr RCTRL O &kp BSPC
 &kp LSHFT     &kp Z      &kp X      &kp C       &kp D        &kp V    &kp LBKT      &kp DEL       &kp DEL   &kp RBKT      &kp K    &kp H        &kp COMMA   &kp DOT    &kp FSLH   &kp RSHFT
                                     &none       &none        &kp RALT &mo RAISE_MOS &kp RET       &kp SPACE &mo LOWER_MOS &kp RALT &none        &none
