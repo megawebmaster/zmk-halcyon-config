@@ -8,6 +8,7 @@
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/bt.h>
 #include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/modifiers.h>
 #include <dt-bindings/zmk/rgb.h>
 #include <dt-bindings/zmk/ext_power.h>
 
@@ -20,6 +21,9 @@
 
 / {
     behaviors {
+        // retro-tap: holding a letter on its own never sends the modifier, it
+        // types the letter on release. The modifier only fires once another key
+        // is involved. For modifier + mouse click use the plain mods on Raise.
         hml: home_row_mod_left {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -31,6 +35,7 @@
             // Right half (6-11, 18-23, 32-39) plus all thumb keys (40-49)
             hold-trigger-key-positions = <6 7 8 9 10 11 18 19 20 21 22 23 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49>;
             hold-trigger-on-release;
+            retro-tap;
         };
 
         hmr: home_row_mod_right {
@@ -44,22 +49,26 @@
             // Left half (0-5, 12-17, 24-31) plus all thumb keys (40-49)
             hold-trigger-key-positions = <0 1 2 3 4 5 12 13 14 15 16 17 24 25 26 27 28 29 30 31 40 41 42 43 44 45 46 47 48 49>;
             hold-trigger-on-release;
+            retro-tap;
         };
 
         // Shift needs to fire mid-word (capitals, ?, "), so it gets a much
         // shorter prior-idle window than the other mods. 30ms still sits below
         // the inter-key time of a roll, so "the"/"and" keep resolving as taps.
+        // The shorter tapping term lets shift be released before the letter:
+        // past the term the order of the releases no longer matters.
         hmls: home_row_shift_left {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
             flavor = "balanced";
             require-prior-idle-ms = <30>;
-            tapping-term-ms = <280>;
+            tapping-term-ms = <130>;
             quick-tap-ms = <0>;
             bindings = <&kp>, <&kp>;
             // Right half (6-11, 18-23, 32-39) plus all thumb keys (40-49)
             hold-trigger-key-positions = <6 7 8 9 10 11 18 19 20 21 22 23 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49>;
             hold-trigger-on-release;
+            retro-tap;
         };
 
         hmrs: home_row_shift_right {
@@ -67,13 +76,40 @@
             #binding-cells = <2>;
             flavor = "balanced";
             require-prior-idle-ms = <30>;
-            tapping-term-ms = <280>;
+            tapping-term-ms = <130>;
             quick-tap-ms = <0>;
             bindings = <&kp>, <&kp>;
             // Left half (0-5, 12-17, 24-31) plus all thumb keys (40-49)
             hold-trigger-key-positions = <0 1 2 3 4 5 12 13 14 15 16 17 24 25 26 27 28 29 30 31 40 41 42 43 44 45 46 47 48 49>;
             hold-trigger-on-release;
+            retro-tap;
         };
+
+        // Home row keys as used in the layers. While the opposite hand's shift is
+        // active the key is a plain letter, so its own hold-tap cannot swallow or
+        // lowercase the capital (N + T, T + I). Same-hand stacks like Ctrl+Shift
+        // still work. Suffix _l is Linux, _m is macOS, none is shared.
+#define HRM(NAME, HT, MOD, KEY, SHIFTS)              \
+        NAME: NAME {                                 \
+            compatible = "zmk,behavior-mod-morph";   \
+            #binding-cells = <0>;                    \
+            bindings = <&HT MOD KEY>, <&kp KEY>;     \
+            mods = <(SHIFTS)>;                       \
+            keep-mods = <(SHIFTS)>;                  \
+        };
+
+        HRM(hrm_a_l, hml, LGUI, A, MOD_RSFT)
+        HRM(hrm_a_m, hml, LCTRL, A, MOD_RSFT)
+        HRM(hrm_r, hml, LALT, R, MOD_RSFT)
+        HRM(hrm_s_l, hml, LCTRL, S, MOD_RSFT)
+        HRM(hrm_s_m, hml, LGUI, S, MOD_RSFT)
+        HRM(hrm_t, hmls, LSHIFT, T, MOD_RSFT)
+        HRM(hrm_n, hmrs, RSHIFT, N, MOD_LSFT)
+        HRM(hrm_e_l, hmr, RCTRL, E, MOD_LSFT)
+        HRM(hrm_e_m, hmr, RGUI, E, MOD_LSFT)
+        HRM(hrm_i, hmr, LALT, I, MOD_LSFT)
+        HRM(hrm_o_l, hmr, RGUI, O, MOD_LSFT)
+        HRM(hrm_o_m, hmr, RCTRL, O, MOD_LSFT)
     };
 };
 
@@ -90,7 +126,7 @@
 //                         |       |       | RALT | RAISE_LNX | ENT |   | SPC | LOWER_LNX | RALT |       |       |
             bindings = <
 &kp TAB       &kp Q      &kp W      &kp F       &kp P        &kp B                                                        &kp J    &kp L        &kp U       &kp Y      &kp SEMI   &kp SQT
-&kp ESC       &hml LGUI A &hml LALT R &hml LCTRL S &hmls LSHIFT T &kp G                                                        &kp M    &hmrs RSHIFT N &hmr RCTRL E &hmr LALT I &hmr RGUI O &kp BSPC
+&kp ESC       &hrm_a_l    &hrm_r      &hrm_s_l     &hrm_t         &kp G                                                        &kp M    &hrm_n         &hrm_e_l     &hrm_i      &hrm_o_l    &kp BSPC
 &kp LSHFT     &kp Z      &kp X      &kp C       &kp D        &kp V    &kp LBKT      &kp DEL       &kp DEL   &kp RBKT      &kp K    &kp H        &kp COMMA   &kp DOT    &kp FSLH   &kp RSHFT
                                     &none       &none        &kp RALT &mo RAISE_LNX &kp RET       &kp SPACE &mo LOWER_LNX &kp RALT &none        &none
 // Encoder press buttons
@@ -105,13 +141,13 @@
             display-name = "Linux Raise";
 // ------------------------------------------------------------------------------------------------------------
 // | F1 | F2 | F3 | F4 |  F5   |  F6   |                            |  6   |   7   |   8  |  9   | 0 | \ |
-// |    |    | +  | =  |   _   |   -   |                            |      |       |      |      |   |   |
-// |    |    |    |    | PG_DN | PG_UP |   |   |          |     |   | PREV | PAUSE | PLAY | NEXT |   |   |
+// |    | LGUI | LALT | LCTRL | LSHFT |   -   |                            |      | PG_DN | PG_UP |     |   |   |
+// |    |    | +  | =  |   _   |       |   |   |          |     |   | PREV | PAUSE | PLAY | NEXT |   |   |
 //                |    |       |       |   |   |          | DEL |   |      |       |      |
             bindings = <
 &kp F1 &kp F2 &kp F3   &kp F4    &kp F5    &kp F6                                       &kp N6     &kp N7      &kp N8           &kp N9     &kp N0 &kp BSLH
-&none  &none  &kp PLUS &kp EQUAL &kp UNDER &kp MINUS                                    &none      &none       &none            &none      &none  &none
-&none  &none  &none    &none     &kp PG_DN &kp PG_UP &none  &none         &none   &none &kp K_PREV &kp C_PAUSE &kp K_PLAY_PAUSE &kp K_NEXT &none  &none
+&none  &kp LGUI &kp LALT &kp LCTRL &kp LSHFT &kp MINUS                         &none      &kp PG_DN   &kp PG_UP        &none      &none  &none
+&none  &none  &kp PLUS &kp EQUAL &kp UNDER &none     &none  &none         &none   &none &kp K_PREV &kp C_PAUSE &kp K_PLAY_PAUSE &kp K_NEXT &none  &none
                        &none     &none     &none     &trans &none         &kp DEL &none &none      &none       &none
 
 &trans &trans &trans &trans &trans                                                                                    &trans &trans &trans &trans &trans
@@ -146,7 +182,7 @@
 //                         |       |       | RALT | RAISE_MOS | ENT |   | SPC | LOWER_MOS | RALT |       |       |
             bindings = <
 &kp TAB       &kp Q      &kp W      &kp F       &kp P        &kp B                                                        &kp J    &kp L        &kp U       &kp Y      &kp SEMI   &kp SQT
-&kp ESC       &hml LCTRL A &hml LALT R &hml LGUI S &hmls LSHIFT T &kp G                                                    &kp M    &hmrs RSHIFT N &hmr RGUI E &hmr LALT I &hmr RCTRL O &kp BSPC
+&kp ESC       &hrm_a_m     &hrm_r      &hrm_s_m    &hrm_t         &kp G                                                    &kp M    &hrm_n         &hrm_e_m    &hrm_i      &hrm_o_m     &kp BSPC
 &kp LSHFT     &kp Z      &kp X      &kp C       &kp D        &kp V    &kp LBKT      &kp DEL       &kp DEL   &kp RBKT      &kp K    &kp H        &kp COMMA   &kp DOT    &kp FSLH   &kp RSHFT
                                     &none       &none        &kp RALT &mo RAISE_MOS &kp RET       &kp SPACE &mo LOWER_MOS &kp RALT &none        &none
 // Encoder press buttons
@@ -161,13 +197,13 @@
             display-name = "MacOS Raise";
 // ------------------------------------------------------------------------------------------------------------
 // | F1 | F2 | F3 | F4 |  F5   |  F6   |                            |  6   |   7   |   8  |  9   | 0 | \ |
-// |    |    | +  | =  |   _   |   -   |                            |      |       |      |      |   |   |
-// |    |    |    |    | PG_DN | PG_UP |   |   |          |     |   | PREV | PAUSE | PLAY | NEXT |   |   |
+// |    | LCTRL | LALT | LGUI | LSHFT |   -   |                            |      | PG_DN | PG_UP |     |   |   |
+// |    |    | +  | =  |   _   |       |   |   |          |     |   | PREV | PAUSE | PLAY | NEXT |   |   |
 //                |    |       |       |   |   |          | DEL |   |      |       |      |
             bindings = <
 &kp F1 &kp F2 &kp F3   &kp F4    &kp F5    &kp F6                                       &kp N6     &kp N7      &kp N8           &kp N9     &kp N0 &kp BSLH
-&none  &none  &kp PLUS &kp EQUAL &kp UNDER &kp MINUS                                    &none      &none       &none            &none      &none  &none
-&none  &none  &none    &none     &kp PG_DN &kp PG_UP &none  &none         &none   &none &kp K_PREV &kp C_PAUSE &kp K_PLAY_PAUSE &kp K_NEXT &none  &none
+&none  &kp LCTRL &kp LALT &kp LGUI &kp LSHFT &kp MINUS                         &none      &kp PG_DN   &kp PG_UP        &none      &none  &none
+&none  &none  &kp PLUS &kp EQUAL &kp UNDER &none     &none  &none         &none   &none &kp K_PREV &kp C_PAUSE &kp K_PLAY_PAUSE &kp K_NEXT &none  &none
                        &none     &none     &none     &trans &none         &kp DEL &none &none      &none       &none
 
 &trans &trans &trans &trans &trans                                                                                    &trans &trans &trans &trans &trans
